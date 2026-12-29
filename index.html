@@ -207,10 +207,8 @@ function poemIdentity(p){
 }
 function poemBody(p){
  if(typeof p.text_persian==="string" && p.text_persian.trim())return p.text_persian.trim();
- if(Array.isArray(p.verses))return p.verses.map(v=>Array.isArray(v)?v.join("    "):String(v)).join("
-");
- if(Array.isArray(p.lines))return p.lines.join("
-");
+ if(Array.isArray(p.verses))return p.verses.map(v=>Array.isArray(v)?v.join("    "):String(v)).join("\n");
+ if(Array.isArray(p.lines))return p.lines.join("\n");
  return "";
 }
 function renderPersianPoem(p){
