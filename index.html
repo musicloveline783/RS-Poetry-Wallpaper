@@ -207,8 +207,10 @@ function poemIdentity(p){
 }
 function poemBody(p){
  if(typeof p.text_persian==="string" && p.text_persian.trim())return p.text_persian.trim();
- if(Array.isArray(p.verses))return p.verses.map(v=>Array.isArray(v)?v.join("    "):String(v)).join("\n");
- if(Array.isArray(p.lines))return p.lines.join("\n");
+ if(Array.isArray(p.verses))return p.verses.map(v=>Array.isArray(v)?v.join("    "):String(v)).join("
+");
+ if(Array.isArray(p.lines))return p.lines.join("
+");
  return "";
 }
 function renderPersianPoem(p){
@@ -256,7 +258,22 @@ async function showNext(manual=false){
 const LAYOUT_KEY = "rsPoetryWallpaperLayout_v1";
 const layoutNodes = [...document.querySelectorAll("[data-layout-id]")];
 let layoutEditing = false;
-function installResizeHandles(){\n for(const node of layoutNodes){\n  if(node.querySelector(":scope > .resize-handle"))continue;\n  if(getComputedStyle(node).position==="static")node.style.position="relative";\n  const handle=document.createElement("span");handle.className="resize-handle";handle.setAttribute("aria-label","تغییر اندازه");handle.title="برای تغییر اندازه بکشید";\n  handle.addEventListener("pointerdown",e=>{\n   if(!layoutEditing)return;e.preventDefault();e.stopPropagation();\n   const rect=node.getBoundingClientRect(),sx=e.clientX,sy=e.clientY,sw=rect.width,sh=rect.height;\n   const move=ev=>{node.style.width=Math.max(170,Math.min(innerWidth-rect.left,sw+ev.clientX-sx))+"px";node.style.height=Math.max(90,Math.min(innerHeight-rect.top,sh+ev.clientY-sy))+"px";};\n   const up=()=>{window.removeEventListener("pointermove",move);window.removeEventListener("pointerup",up);};\n   window.addEventListener("pointermove",move);window.addEventListener("pointerup",up,{once:true});\n  });\n  node.appendChild(handle);\n }\n}\nfunction applySavedLayout(){
+function installResizeHandles(){
+ for(const node of layoutNodes){
+  if(node.querySelector(":scope > .resize-handle"))continue;
+  if(getComputedStyle(node).position==="static")node.style.position="relative";
+  const handle=document.createElement("span");handle.className="resize-handle";handle.setAttribute("aria-label","تغییر اندازه");handle.title="برای تغییر اندازه بکشید";
+  handle.addEventListener("pointerdown",e=>{
+   if(!layoutEditing)return;e.preventDefault();e.stopPropagation();
+   const rect=node.getBoundingClientRect(),sx=e.clientX,sy=e.clientY,sw=rect.width,sh=rect.height;
+   const move=ev=>{node.style.width=Math.max(170,Math.min(innerWidth-rect.left,sw+ev.clientX-sx))+"px";node.style.height=Math.max(90,Math.min(innerHeight-rect.top,sh+ev.clientY-sy))+"px";};
+   const up=()=>{window.removeEventListener("pointermove",move);window.removeEventListener("pointerup",up);};
+   window.addEventListener("pointermove",move);window.addEventListener("pointerup",up,{once:true});
+  });
+  node.appendChild(handle);
+ }
+}
+function applySavedLayout(){
  try{
   const saved=JSON.parse(localStorage.getItem(LAYOUT_KEY)||"{}");
   for(const node of layoutNodes){
@@ -313,7 +330,8 @@ for(const node of layoutNodes){
   window.addEventListener("pointermove",move);window.addEventListener("pointerup",up,{once:true});
  });
 }
-installResizeHandles();\napplySavedLayout();
+installResizeHandles();
+applySavedLayout();
 
 // If a newer site build is published while the wallpaper is open, reload it.
 const INITIAL_BUILD=document.querySelector('meta[name="rs-build"]')?.content||"";
@@ -330,7 +348,10 @@ setInterval(checkForSiteUpdate,5*60*1000);
 function copyPoem(){
  const p=window.currentPersianPoem;
  if(!p)return;
- const t=`${p.title||p.source||"شعر فارسی"}\n${p.poet||""}\n\n${poemBody(p)}`;
+ const t=`${p.title||p.source||"شعر فارسی"}
+${p.poet||""}
+
+${poemBody(p)}`;
  navigator.clipboard?.writeText(t).then(()=>alert("شعر کپی شد.")).catch(()=>alert("امکان کپی خودکار وجود ندارد."));
 }
 
